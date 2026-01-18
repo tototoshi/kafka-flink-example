@@ -34,6 +34,22 @@ dependencies {
     implementation 'com.fasterxml.jackson.core:jackson-databind'
 }
 
+task flinkJar(type: Jar) {
+    archiveClassifier = 'flink'
+    from sourceSets.main.output
+    
+    // Include all dependencies
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    
+    manifest {
+        attributes 'Main-Class': 'com.example.kafkaflink.flink.FlinkStreamingJob'
+    }
+    
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
 tasks.named('test') {
     useJUnitPlatform()
 }

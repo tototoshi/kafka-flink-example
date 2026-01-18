@@ -37,9 +37,15 @@ docker exec -it kafka kafka-topics --create --topic hello-topic --bootstrap-serv
 
 ### 3. Build the Project
 
+Build both the Spring Boot JAR and the Flink JAR:
+
 ```bash
-./gradlew clean build
+./gradlew clean build flinkJar
 ```
+
+This creates:
+- `build/libs/kafka-flink-example-1.0.0.jar` - Spring Boot application
+- `build/libs/kafka-flink-example-1.0.0-flink.jar` - Flink streaming job
 
 ### 4. Run Spring Boot Producer
 
@@ -49,7 +55,32 @@ This will send 10 messages to Kafka:
 java -jar build/libs/kafka-flink-example-1.0.0.jar
 ```
 
-### 5. View Messages from Kafka
+### 5. Run Flink Streaming Job
+
+The Flink job consumes messages from Kafka, processes them (converts to uppercase), and prints the results.
+
+**Run the Flink job:**
+
+```bash
+java -jar build/libs/kafka-flink-example-1.0.0-flink.jar
+```
+
+The job will:
+- Start a local Flink mini cluster
+- Connect to Kafka at localhost:9092
+- Consume messages from the `hello-topic`
+- Process and print messages like: `[Flink Processed] HELLO WORLD #1`
+- Enable checkpointing every 10 seconds for fault tolerance
+
+Press `Ctrl+C` to stop the job.
+
+You can also monitor the job in the Flink Web UI at http://localhost:8081 (if using the Docker cluster).
+
+### Debugging: Verify Messages in Kafka
+
+**Note:** This is a debugging tool, NOT the Flink job. The `kafka-console-consumer` is a simple Kafka command-line utility that prints messages to the terminal for testing purposes.
+
+To verify messages are in Kafka topic:
 
 ```bash
 docker exec -it kafka kafka-console-consumer --topic hello-topic --bootstrap-server localhost:9092 --from-beginning
@@ -63,11 +94,13 @@ Hello World #2
 Hello World #10
 ```
 
+Press `Ctrl+C` to stop the consumer.
+
 ## Accessing Services
 
 - **Kafka**: `localhost:9092`
 - **Zookeeper**: `localhost:2181`
-- **Flink Web UI**: http://localhost:8081
+- **Flink Web UI**: http://localhost:8081 (Docker cluster)
 
 ## Cleanup
 
